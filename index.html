@@ -67,6 +67,7 @@
   #packs .row { flex-wrap:nowrap; gap:8px; margin:10px 0; }
   #packs .pack { width:33%; max-width:84px; height:auto; padding:4px; background:none; border:0; color:#d6d3c4; font-size:.75rem; }
   .pack svg { display:block; width:100%; margin-bottom:4px; shape-rendering:crispEdges; }
+  .pack .pack-label { display:block; line-height:1.15; }
 </style>
 </head>
 <body>
@@ -90,7 +91,7 @@
     </div>
   </div>
   <div class="side">
-  <a class="box psn" href="https://psnprofiles.com/Geennukubu" target="_blank" rel="noopener"><img src="https://card.psnprofiles.com/2/Geennukubu.png" alt="Geennukubu on PSNProfiles"><br>Check my trophies</a>
+  <a class="box psn" href="https://psnprofiles.com/Geennukubu" target="_blank" rel="noopener"><img src="https://card.psnprofiles.com/2/Geennukubu.png" alt="Geennukubu on PSNProfiles"><br></a>
   <section class="box" id="packs">
     <h2>Pick your pack</h2>
     <div class="row">
@@ -151,19 +152,76 @@ packs.forEach(p => p.onclick = () => {
   $("#say").textContent = p.dataset.say;
 });
 
-// pixel art: each letter is one square
-const art = {
-  "Marlboro Red":   ["#7a1f1f", ["..wwww..",".wwwwww.",".w.ww.w.",".wwwwww.","..w..w.."]],
-  "Camel Yellow":   ["#3a5a1a", [".ww..ww.",".wkwwkw.","wwwwwwww","wkkkkkkw",".wwwwww."]],
-  "Camel Blue": ["#1f3a6b", ["wwwwwwww","w.wwww.w",".wwwwww.","...ww...",".wwwwww."]]
+// Clean, readable pixel-art pack fronts.
+const packDesigns = {
+  "Marlboro Red": { top:"#8f2028", band:"#b52b32", ink:"#8f2028", name:"MARLBORO", sub:"RED", style:"marlboro" },
+  "Camel Yellow": { top:"#c49a36", band:"#8b6a24", ink:"#59451d", name:"CAMEL", sub:"YELLOW", style:"camel" },
+  "Camel Blue": { top:"#294c7b", band:"#3b679e", ink:"#294c7b", name:"CAMEL", sub:"BLUE", style:"camel" }
 };
-const colors = { w:"#e8e4d0", k:"#111" };
+
 document.querySelectorAll(".pack").forEach(p => {
-  const [body, icon] = art[p.textContent];
-  const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-  let px = box(1,0,10,16,"#000") + box(2,1,8,4,"#d6d3c4") + box(2,5,8,10,body) + box(2,5,8,1,"#c9a227");
-  icon.forEach((row, y) => [...row].forEach((c, x) => { if (colors[c]) px += box(2 + x, 8 + y, 1, 1, colors[c]); }));
-  p.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 12 16" aria-hidden="true">${px}</svg>`);
+  const label = p.textContent.trim();
+  const d = packDesigns[label];
+  if (!d) return;
+
+  const r = (x,y,w,h,fill) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+
+  // A consistent 40x58 front face, with a dark one-pixel outline.
+  let art = r(1,1,38,56,"#080907")
+          + r(2,2,36,54,"#e8e4d0")
+          + r(2,2,36,9,d.top)
+          + r(2,11,36,2,d.band);
+
+  if (d.style === "marlboro") {
+    // Simple, balanced red chevron and a clean, legible wordmark.
+    art += `<path d="M5 16 L20 27 L35 16 L31 16 L20 23 L9 16 Z" fill="${d.ink}"/>`;
+    art += `<text x="20" y="36" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.1" font-weight="900" letter-spacing=".15" textLength="31" lengthAdjust="spacingAndGlyphs" fill="${d.ink}">MARLBORO</text>`;
+    art += r(9,39,22,1,d.band);
+    art += `<text x="20" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" font-weight="900" letter-spacing="1" fill="${d.ink}">RED</text>`;
+    art += r(13,51,14,2,d.band);
+  } else {
+    // Camel packs use a warm/gold medallion and a strong central name.
+    art += r(14,16,12,2,d.top) + r(11,18,18,2,d.top)
+         + r(9,20,22,2,d.top) + r(11,22,18,2,d.top)
+         + r(14,24,12,2,d.top);
+    // Draw CAMEL as evenly spaced 5x7 pixel letters so it sits neatly
+    // inside the cream panel rather than relying on a browser font.
+    const glyphs = {
+      C:["01110","10001","10000","10000","10000","10001","01110"],
+      A:["01110","10001","10001","11111","10001","10001","10001"],
+      M:["10001","11011","10101","10101","10001","10001","10001"],
+      E:["11111","10000","10000","11110","10000","10000","11111"],
+      L:["10000","10000","10000","10000","10000","10000","11111"]
+    };
+    const cell = 1.25, letterGap = 1.1;
+    const wordWidth = 5 * 5 * cell + 4 * letterGap;
+    const startX = (40 - wordWidth) / 2;
+    [..."CAMEL"].forEach((letter, index) => {
+      glyphs[letter].forEach((line, row) => {
+        [...line].forEach((pixel, col) => {
+          if (pixel === "1") {
+            art += r(startX + index * (5 * cell + letterGap) + col * cell,
+                     29 + row * cell, cell, cell, d.ink);
+          }
+        });
+      });
+    });
+    art += r(8,39,24,1,d.band);
+    art += `<text x="20" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.5" font-weight="900" letter-spacing=".8" fill="${d.ink}">${d.sub}</text>`;
+    art += r(14,51,12,2,d.band);
+  }
+
+  // Remove the original button text so the label is not duplicated.
+  p.replaceChildren();
+  p.setAttribute("aria-label", label);
+  p.insertAdjacentHTML("beforeend",
+    `<svg viewBox="0 0 40 58" role="img" aria-label="${label} pack illustration">${art}</svg>`
+  );
+  const caption = document.createElement("span");
+  caption.className = "pack-label";
+  caption.textContent = label;
+  p.appendChild(caption);
 });
 
 let timers = [];
