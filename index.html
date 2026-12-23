@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🫡</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; }
+  :root { --s:#80848e; --ink:#14072e; }
+  body { min-height:100vh; padding-bottom:48px; background:#ff4fa3; color:var(--ink); font-family:'Space Grotesk',system-ui,sans-serif; overflow-x:hidden; }
+  .ticker { overflow:hidden; white-space:nowrap; background:var(--ink); color:#d8ff3e; font-weight:800; padding:10px 0; }
+  .ticker span { display:inline-block; padding-left:100%; animation:run 18s linear infinite; }
+  @keyframes run { to { transform:translateX(-100%); } }
+  h1 { font-size:clamp(2.4rem,12vw,8rem); font-weight:800; text-align:center; color:#fff; text-shadow:5px 5px 0 var(--ink); margin:24px 8px; overflow-wrap:anywhere; }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:32px; max-width:860px; margin:auto; padding:0 20px; align-items:start; }
+  .box, .face { border:4px solid var(--ink); border-radius:24px; box-shadow:8px 8px 0 var(--ink); padding:20px; min-width:0; overflow-wrap:anywhere; }
+  #scene { perspective:1000px; cursor:pointer; }
+  #card { display:grid; transition:transform .7s cubic-bezier(.3,1.6,.5,1); transform-style:preserve-3d; }
+  .flipped #card { transform:rotateY(180deg); }
+  .face { grid-area:1/1; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#d8ff3e; }
+  .front { text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:420px; }
+  .back { transform:rotateY(180deg); background:#fff; }
+  .pfp { position:relative; width:160px; height:160px; }
+  #avatar { width:100%; height:100%; border-radius:50%; border:8px solid var(--s); }
+  #deco { position:absolute; inset:-10%; width:120%; }
+  h2 { font-size:2.2rem; font-weight:800; }
+  .pill { padding:4px 16px; border-radius:99px; background:var(--ink); color:#fff; }
+  .pill::before { content:""; display:inline-block; width:12px; height:12px; margin-right:8px; border-radius:50%; background:var(--s); }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:12px 0; } dt { font-weight:800; }
+  button { font:inherit; font-weight:800; padding:10px 22px; border:3px solid var(--ink); border-radius:99px; background:#35e0ff; color:var(--ink); cursor:pointer; }
+  button:focus-visible, a:focus-visible { outline:4px solid #fff; outline-offset:3px; }
+  #live { background:#35e0ff; grid-column:1/-1; }
+  .act { display:flex; gap:16px; align-items:center; margin-top:14px; }
+  .act img { width:96px; height:96px; border-radius:14px; border:3px solid var(--ink); }
+  .act div { flex:1; min-width:0; }
+  progress { width:100%; height:12px; accent-color:var(--ink); }
+  .eq { display:flex; gap:4px; height:28px; align-items:end; }
+  .eq i { width:8px; height:100%; background:var(--ink); transform-origin:bottom; animation:eq .7s ease-in-out infinite alternate; }
+  .eq i:nth-child(2n) { animation-delay:-.4s; } .eq i:nth-child(3n) { animation-delay:-.2s; }
+  @keyframes eq { from { transform:scaleY(.2); } }
+  .psn { display:block; background:#7b3ff2; color:#fff; text-align:center; text-decoration:none; font-weight:800; font-size:1.3rem; transform:rotate(2deg); transition:transform .2s; }
+  .psn:hover { transform:rotate(-2deg) scale(1.04); }
+  .psn img { max-width:100%; margin-bottom:8px; }
+  @media (prefers-reduced-motion:reduce) { .ticker span, .eq i { animation:none; } .ticker span { padding:0 12px; } #card { transition:none; } }
+  :root { --ink:#000; }
+  body { color:#d6d3c4; background:#0c0d0a radial-gradient(circle at 15% 10%,#3a4a1455,transparent 45%), radial-gradient(circle at 85% 70%,#4a2a1055,transparent 45%); background-color:#0c0d0a; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; opacity:.18; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  h1, h2 { font-family:'Rubik Dirt',Impact,sans-serif; font-weight:400; }
+  h1 { color:#b6c93a; text-shadow:4px 4px 0 #000; }
+  .ticker { color:#b6c93a; border-bottom:2px dashed #5c6320; }
+  .box, .face, .face.back, #live, .psn { background:#181a13; color:#d6d3c4; border:2px solid #4b5128; border-radius:4px; box-shadow:8px 8px 0 #000; }
+  .pill { border:1px solid #4b5128; }
+  button { background:#b6c93a; border-radius:2px; }
+  progress, .act img { accent-color:#b6c93a; border-color:#4b5128; }
+  .eq i { background:#b6c93a; }
+  #games { grid-column:1/-1; }
+  #games ul { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; padding:0; list-style:none; }
+  #games li { padding:8px 14px; border:2px dashed #8a5a2b; font-weight:700; }
+  #packs { grid-column:1/-1; text-align:center; }
+  .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
+  .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
+  .pack[aria-pressed="true"] { transform:translateY(-10px) rotate(-4deg); outline:3px solid #b6c93a; }
+  .side { display:grid; gap:24px; min-width:0; }
+  #packs { padding:12px; }
+  #packs h2 { font-size:1.4rem; }
+  #packs .row { flex-wrap:nowrap; gap:8px; margin:10px 0; }
+  #packs .pack { width:33%; max-width:84px; height:auto; padding:4px; background:none; border:0; color:#d6d3c4; font-size:.75rem; }
+  .pack svg { display:block; width:100%; margin-bottom:4px; shape-rendering:crispEdges; }
+</style>
+</head>
+<body>
+<div class="ticker"><span id="ticker">Connecting…</span></div>
+<h1>Geennukubu</h1>
+<main>
+  <div id="scene">
+    <div id="card">
+      <section class="face front">
+        <div class="pfp"><img id="avatar" src="https://api.lanyard.rest/693428744622309418.png" alt="Discord avatar"><img id="deco" alt="" hidden></div>
+        <h2 class="name">Discord</h2>
+        <p class="pill" id="status">Connecting</p>
+        <p id="custom"></p>
+        <button>Flip me</button>
+      </section>
+      <section class="face back" inert>
+        <h2 class="name">Discord</h2>
+        <dl id="info"></dl>
+        <button>Flip back</button>
+      </section>
+    </div>
+  </div>
+  <div class="side">
+  <a class="box psn" href="https://psnprofiles.com/Geennukubu" target="_blank" rel="noopener"><img src="https://card.psnprofiles.com/2/Geennukubu.png" alt="Geennukubu on PSNProfiles"><br>Check my trophies</a>
+  <section class="box" id="packs">
+    <h2>Pick your pack</h2>
+    <div class="row">
+      <button class="pack" style="--top:#7a1f1f" aria-pressed="false" data-say="Rage quit in a box.">Lag Lights</button>
+      <button class="pack" style="--top:#3a5a1a" aria-pressed="false" data-say="For people who camp all match.">Swamp 100s</button>
+      <button class="pack" style="--top:#1f3a6b" aria-pressed="false" data-say="Tastes like a 3am trophy hunt.">Platinum Ash</button>
+    </div>
+    <p id="say" aria-live="polite">I ❤️ Smoking.</p>
+  </section>
+  </div>
+  <section class="box" id="live"><h2>Right now</h2><div id="acts">Waiting for Discord…</div></section>
+  <section class="box" id="games"><h2>Games I like</h2><ul></ul></section>
+</main>
+
+<script>
+const ID = "693428744622309418";
+const $ = q => document.querySelector(q);
+const states = { online:["Online","#1fbf6b"], idle:["Idle","#ffa31a"], dnd:["Do not disturb","#ff3b3b"], offline:["Offline","#80848e"] };
+
+$("#scene").onclick = () => {
+  const f = $("#scene").classList.toggle("flipped");
+  $(".front").inert = f;
+  $(".back").inert = !f;
+};
+
+function add(parent, tag, text) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+
+function picture(a) {
+  const img = a.assets?.large_image;
+  if (!img) return null;
+  if (img.startsWith("spotify:")) return "https://i.scdn.co/image/" + img.slice(8);
+  if (img.startsWith("mp:")) return "https://media.discordapp.net/" + img.slice(3);
+  return `https://cdn.discordapp.com/app-assets/${a.application_id}/${img}.png`;
+}
+
+const clock = ms => {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600);
+  return (h ? h + ":" : "") + String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, "0") + ":" + String(s % 60).padStart(2, "0");
+};
+
+// change these, or set a Lanyard "games" key to override them
+const myGames = ["Add your game", "Another one", "And another"];
+function showGames(list) {
+  const ul = $("#games ul");
+  ul.replaceChildren();
+  list.map(g => g.trim()).filter(Boolean).forEach(g => add(ul, "li", g));
+}
+showGames(myGames);
+
+const packs = document.querySelectorAll(".pack");
+packs.forEach(p => p.onclick = () => {
+  packs.forEach(x => x.setAttribute("aria-pressed", x === p));
+  $("#say").textContent = p.dataset.say;
+});
+
+// pixel art: each letter is one square
+const art = {
+  "Lag Lights":   ["#7a1f1f", ["..wwww..",".wwwwww.",".w.ww.w.",".wwwwww.","..w..w.."]],
+  "Swamp 100s":   ["#3a5a1a", [".ww..ww.",".wkwwkw.","wwwwwwww","wkkkkkkw",".wwwwww."]],
+  "Platinum Ash": ["#1f3a6b", ["wwwwwwww","w.wwww.w",".wwwwww.","...ww...",".wwwwww."]]
+};
+const colors = { w:"#e8e4d0", k:"#111" };
+document.querySelectorAll(".pack").forEach(p => {
+  const [body, icon] = art[p.textContent];
+  const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  let px = box(1,0,10,16,"#000") + box(2,1,8,4,"#d6d3c4") + box(2,5,8,10,body) + box(2,5,8,1,"#c9a227");
+  icon.forEach((row, y) => [...row].forEach((c, x) => { if (colors[c]) px += box(2 + x, 8 + y, 1, 1, colors[c]); }));
+  p.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 12 16" aria-hidden="true">${px}</svg>`);
+});
+
+let timers = [];
+function show(data) {
+  const u = data.discord_user;
+  const [label, color] = states[data.discord_status] || states.offline;
+  const name = u.global_name || u.username;
+  document.documentElement.style.setProperty("--s", color);
+  document.querySelectorAll(".name").forEach(n => n.textContent = name);
+  $("#status").textContent = label;
+
+  const deco = u.avatar_decoration_data?.asset;
+  $("#deco").hidden = !deco;
+  if (deco) $("#deco").src = `https://cdn.discordapp.com/avatar-decoration-presets/${deco}.png`;
+
+  const custom = data.activities.find(a => a.type === 4);
+  const mood = [custom?.emoji?.id ? "" : custom?.emoji?.name, custom?.state].filter(Boolean).join(" ");
+  $("#custom").textContent = mood;
+
+  const devices = ["desktop","mobile","web"].filter(d => data[`active_on_discord_${d}`]).join(", ");
+  const info = $("#info");
+  info.replaceChildren();
+  [["Username", u.username], ["User ID", u.id], ["Status", label], ["Mood", mood], ["Active on", devices],
+   ["Server tag", u.primary_guild?.tag],
+   ["Joined", new Date(Number(BigInt(ID) >> 22n) + 1420070400000).toLocaleDateString("en-GB", { dateStyle:"long" })],
+   ...Object.entries(data.kv || {}).filter(([k]) => k !== "games")
+  ].forEach(([k, v]) => { if (v) { add(info, "dt", k); add(info, "dd", v); } });
+
+  showGames(data.kv?.games ? data.kv.games.split(",") : myGames);
+  const list = data.activities.filter(a => a.type !== 4);
+  $("#ticker").textContent = `★ ${name} is ${label.toLowerCase()} ★ ` + list.map(a => a.type === 2 ? `listening to ${a.details}` : a.name).join(" ★ ");
+
+  const acts = $("#acts");
+  acts.replaceChildren();
+  timers = [];
+  if (!list.length) acts.textContent = "Nothing going on. Probably hunting trophies or asleep.";
+  list.forEach(a => {
+    const row = add(acts, "div");
+    row.className = "act";
+    const src = picture(a);
+    if (src) { const i = add(row, "img"); i.src = src; i.alt = ""; }
+    const t = add(row, "div");
+    add(t, "strong", a.name);
+    add(t, "p", a.details);
+    add(t, "p", a.state);
+    const { start, end } = a.timestamps || {};
+    if (start) {
+      const bar = end ? add(t, "progress") : null;
+      if (bar) bar.max = end - start;
+      timers.push({ start, end, bar, out: add(t, "p") });
+    }
+    if (a.type === 2) {
+      const eq = add(t, "div");
+      eq.className = "eq";
+      for (let n = 0; n < 8; n++) add(eq, "i");
+    }
+  });
+  tick();
+}
+
+function tick() {
+  timers.forEach(({ start, end, bar, out }) => {
+    const gone = Date.now() - start;
+    if (bar) bar.value = gone;
+    out.textContent = end ? `${clock(Math.min(gone, end - start))} / ${clock(end - start)}` : `${clock(gone)} elapsed`;
+  });
+}
+setInterval(tick, 1000);
+
+// live connection: Discord changes show up instantly
+function connect() {
+  const ws = new WebSocket("wss://api.lanyard.rest/socket");
+  let beat;
+  ws.onmessage = e => {
+    const { op, d } = JSON.parse(e.data);
+    if (op === 1) {
+      ws.send(JSON.stringify({ op:2, d:{ subscribe_to_id: ID } }));
+      beat = setInterval(() => ws.send(JSON.stringify({ op:3 })), d.heartbeat_interval);
+    } else if (op === 0) {
+      if (d.discord_user) show(d);
+      else $("#ticker").textContent = "Join the Lanyard Discord server to go live";
+    }
+  };
+  ws.onclose = () => { clearInterval(beat); $("#ticker").textContent = "Reconnecting…"; setTimeout(connect, 5000); };
+}
+connect();
+</script>
+</body>
+</html>
