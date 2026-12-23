@@ -94,9 +94,10 @@
   <section class="box" id="packs">
     <h2>Pick your pack</h2>
     <div class="row">
-      <button class="pack" style="--top:#7a1f1f" aria-pressed="false" data-say="Rage quit in a box.">Lag Lights</button>
-      <button class="pack" style="--top:#3a5a1a" aria-pressed="false" data-say="For people who camp all match.">Swamp 100s</button>
-      <button class="pack" style="--top:#1f3a6b" aria-pressed="false" data-say="Tastes like a 3am trophy hunt.">Platinum Ash</button>
+      <button class="pack" style="--top:#7a1f1f" aria-pressed="false" data-say="Rage quit in a box.">Marlboro Red</button>
+      <button class="pack" style="--top:#3a5a1a" aria-pressed="false" data-say="For people who camp all match.">Camel Yellow</button>
+      <button class="pack" style="--top:#1f3a6b" aria-pressed="false" data-say="Tastes like a 3am trophy hunt.">Camel Blue</button>
+    <p id="say" aria-live="polite"></p>
     </div>
   </section>
   </div>
@@ -152,9 +153,9 @@ packs.forEach(p => p.onclick = () => {
 
 // pixel art: each letter is one square
 const art = {
-  "Lag Lights":   ["#7a1f1f", ["..wwww..",".wwwwww.",".w.ww.w.",".wwwwww.","..w..w.."]],
-  "Swamp 100s":   ["#3a5a1a", [".ww..ww.",".wkwwkw.","wwwwwwww","wkkkkkkw",".wwwwww."]],
-  "Platinum Ash": ["#1f3a6b", ["wwwwwwww","w.wwww.w",".wwwwww.","...ww...",".wwwwww."]]
+  "Marlboro Red":   ["#7a1f1f", ["..wwww..",".wwwwww.",".w.ww.w.",".wwwwww.","..w..w.."]],
+  "Camel Yellow":   ["#3a5a1a", [".ww..ww.",".wkwwkw.","wwwwwwww","wkkkkkkw",".wwwwww."]],
+  "Camel Blue": ["#1f3a6b", ["wwwwwwww","w.wwww.w",".wwwwww.","...ww...",".wwwwww."]]
 };
 const colors = { w:"#e8e4d0", k:"#111" };
 document.querySelectorAll(".pack").forEach(p => {
