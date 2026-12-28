@@ -125,7 +125,7 @@
         <ol class="history-list" id="game-history"><li class="history-empty">Waiting for game activity…</li></ol>
       </section>
     </div>
-    <p class="history-note">History is collected from your Discord activity while this page is open, and saved in this browser.</p>
+    <p class="history-note">Shared history is updated automatically by this site’s GitHub Actions workflow.</p>
   </section>
 </main>
 
@@ -160,43 +160,20 @@ const clock = ms => {
   return (h ? h + ":" : "") + String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, "0") + ":" + String(s % 60).padStart(2, "0");
 };
 
-// Keep a rolling local history of Spotify tracks and games observed in Lanyard.
-// Lanyard streams current presence, not a retroactive listening/play history.
-const HISTORY_KEY = "geennukubu-lanyard-history-v1";
+// Shared history is committed to history.json by the GitHub Actions workflow.
 const history = { spotify: [], games: [] };
-
-function loadHistory() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
-    history.spotify = Array.isArray(saved.spotify) ? saved.spotify.slice(0, 5) : [];
-    history.games = Array.isArray(saved.games) ? saved.games.slice(0, 5) : [];
-  } catch (_) {}
-}
-
-function saveHistory() {
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (_) {}
-}
-
-function addHistory(kind, item) {
-  if (!item || !item.key) return;
-  const list = history[kind];
-  if (list[0]?.key === item.key) return;
-  history[kind] = [item, ...list.filter(old => old.key !== item.key)].slice(0, 5);
-  saveHistory();
-  renderHistory();
-}
 
 function renderHistoryList(selector, items, kind) {
   const list = $(selector);
   list.replaceChildren();
   if (!items.length) {
     add(list, "li", kind === "spotify"
-      ? "No Spotify tracks seen yet. Start listening with Discord Spotify status enabled."
-      : "No games seen yet. Launch a game while Discord activity sharing is enabled."
+      ? "No shared Spotify tracks recorded yet."
+      : "No shared games recorded yet."
     ).className = "history-empty";
     return;
   }
-  items.forEach((item, index) => {
+  items.slice(0, 5).forEach((item, index) => {
     const li = add(list, "li");
     li.className = "history-item";
     if (kind === "spotify" && item.image) {
@@ -220,34 +197,21 @@ function renderHistory() {
   renderHistoryList("#game-history", history.games, "games");
 }
 
-function collectHistory(data) {
-  // Lanyard's pretty Spotify object is present while Discord reports Spotify listening.
-  const spotify = data.spotify;
-  if (data.listening_to_spotify && spotify) {
-    const title = spotify.song || spotify.track_name || "Unknown track";
-    const artist = spotify.artist || spotify.artist_name || "Unknown artist";
-    const trackId = spotify.track_id || `${title}|${artist}`;
-    addHistory("spotify", {
-      key: String(trackId),
-      title,
-      subtitle: artist,
-      image: spotify.album_art_url || ""
-    });
+async function loadSharedHistory() {
+  try {
+    const response = await fetch(`history.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`History request failed: ${response.status}`);
+    const saved = await response.json();
+    history.spotify = Array.isArray(saved.spotify) ? saved.spotify.slice(0, 5) : [];
+    history.games = Array.isArray(saved.games) ? saved.games.slice(0, 5) : [];
+    renderHistory();
+  } catch (error) {
+    console.warn("Could not load shared history.json", error);
   }
-
-  // Discord game activities use type 0. Spotify is type 2 and is kept separate.
-  (data.activities || []).filter(activity => activity.type === 0).forEach(activity => {
-    const title = activity.name || activity.details || "Unknown game";
-    const subtitle = activity.details && activity.details !== title
-      ? activity.details
-      : (activity.state || "Played on Discord");
-    const key = `${title}|${activity.application_id || ""}`;
-    addHistory("games", { key, title, subtitle });
-  });
 }
 
-loadHistory();
-renderHistory();
+loadSharedHistory();
+setInterval(loadSharedHistory, 60_000);
 
 const packs = document.querySelectorAll(".pack");
 packs.forEach(p => p.onclick = () => {
