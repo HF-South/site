@@ -54,9 +54,19 @@
   button { background:#b6c93a; border-radius:2px; }
   progress, .act img { accent-color:#b6c93a; border-color:#4b5128; }
   .eq i { background:#b6c93a; }
-  #games { grid-column:1/-1; }
-  #games ul { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; padding:0; list-style:none; }
-  #games li { padding:8px 14px; border:2px dashed #8a5a2b; font-weight:700; }
+  #history { grid-column:1/-1; }
+  .history-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:24px; margin-top:14px; }
+  .history-panel { min-width:0; padding:14px; border:1px dashed #8a5a2b; }
+  .history-panel h3 { margin-bottom:10px; color:#b6c93a; font-size:1.15rem; }
+  .history-list { display:grid; gap:10px; padding:0; margin:0; list-style:none; }
+  .history-item { display:flex; align-items:center; gap:12px; min-width:0; padding:8px; background:#10110d; border:1px solid #343820; }
+  .history-item img, .history-icon { width:48px; height:48px; flex:0 0 48px; object-fit:cover; border:1px solid #4b5128; }
+  .history-icon { display:grid; place-items:center; font-size:22px; background:#242719; }
+  .history-copy { min-width:0; }
+  .history-copy strong, .history-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .history-copy small { margin-top:3px; color:#aaa995; }
+  .history-empty { color:#aaa995; font-size:.9rem; padding:8px 0; }
+  .history-note { color:#aaa995; font-size:.78rem; margin-top:12px; }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
   .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
@@ -91,19 +101,32 @@
     </div>
   </div>
   <div class="side">
-  <a class="box psn" href="https://psnprofiles.com/Geennukubu" target="_blank" rel="noopener"><img src="https://card.psnprofiles.com/2/Geennukubu.png" alt="Geennukubu on PSNProfiles"><br></a>
+  <a class="box psn" href="https://psnprofiles.com/Geennukubu" target="_blank" rel="noopener"><img src="https://card.psnprofiles.com/2/Geennukubu.png" alt="Geennukubu on PSNProfiles"><br>Check my trophies</a>
   <section class="box" id="packs">
     <h2>Pick your pack</h2>
     <div class="row">
-      <button class="pack" style="--top:#7a1f1f" aria-pressed="false" data-say="When the money is running low.">Marlboro Red</button>
-      <button class="pack" style="--top:#3a5a1a" aria-pressed="false" data-say="For the real ones.">Camel Yellow</button>
-      <button class="pack" style="--top:#1f3a6b" aria-pressed="false" data-say="Rage quit in a box.">Camel Blue</button>
-    </div>
+      <button class="pack" style="--top:#7a1f1f" aria-pressed="false" data-say="Rage quit in a box.">Marlboro Red</button>
+      <button class="pack" style="--top:#3a5a1a" aria-pressed="false" data-say="For people who camp all match.">Camel Yellow</button>
+      <button class="pack" style="--top:#1f3a6b" aria-pressed="false" data-say="Tastes like a 3am trophy hunt.">Camel Blue</button>
     <p id="say" aria-live="polite"></p>
+    </div>
   </section>
   </div>
   <section class="box" id="live"><h2>Right now</h2><div id="acts">Waiting for Discord…</div></section>
-  <section class="box" id="games"><h2>Games I like</h2><ul></ul></section>
+  <section class="box" id="history">
+    <h2>Recently played & listened</h2>
+    <div class="history-grid">
+      <section class="history-panel">
+        <h3>♫ Last 5 Spotify tracks</h3>
+        <ol class="history-list" id="spotify-history"><li class="history-empty">Waiting for Spotify activity…</li></ol>
+      </section>
+      <section class="history-panel">
+        <h3>▣ Last 5 games</h3>
+        <ol class="history-list" id="game-history"><li class="history-empty">Waiting for game activity…</li></ol>
+      </section>
+    </div>
+    <p class="history-note">History is collected from your Discord activity while this page is open, and saved in this browser.</p>
+  </section>
 </main>
 
 <script>
@@ -137,14 +160,94 @@ const clock = ms => {
   return (h ? h + ":" : "") + String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, "0") + ":" + String(s % 60).padStart(2, "0");
 };
 
-// change these, or set a Lanyard "games" key to override them
-const myGames = ["Add your game", "Another one", "And another"];
-function showGames(list) {
-  const ul = $("#games ul");
-  ul.replaceChildren();
-  list.map(g => g.trim()).filter(Boolean).forEach(g => add(ul, "li", g));
+// Keep a rolling local history of Spotify tracks and games observed in Lanyard.
+// Lanyard streams current presence, not a retroactive listening/play history.
+const HISTORY_KEY = "geennukubu-lanyard-history-v1";
+const history = { spotify: [], games: [] };
+
+function loadHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}");
+    history.spotify = Array.isArray(saved.spotify) ? saved.spotify.slice(0, 5) : [];
+    history.games = Array.isArray(saved.games) ? saved.games.slice(0, 5) : [];
+  } catch (_) {}
 }
-showGames(myGames);
+
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (_) {}
+}
+
+function addHistory(kind, item) {
+  if (!item || !item.key) return;
+  const list = history[kind];
+  if (list[0]?.key === item.key) return;
+  history[kind] = [item, ...list.filter(old => old.key !== item.key)].slice(0, 5);
+  saveHistory();
+  renderHistory();
+}
+
+function renderHistoryList(selector, items, kind) {
+  const list = $(selector);
+  list.replaceChildren();
+  if (!items.length) {
+    add(list, "li", kind === "spotify"
+      ? "No Spotify tracks seen yet. Start listening with Discord Spotify status enabled."
+      : "No games seen yet. Launch a game while Discord activity sharing is enabled."
+    ).className = "history-empty";
+    return;
+  }
+  items.forEach((item, index) => {
+    const li = add(list, "li");
+    li.className = "history-item";
+    if (kind === "spotify" && item.image) {
+      const img = add(li, "img");
+      img.src = item.image;
+      img.alt = "";
+      img.loading = "lazy";
+    } else {
+      const icon = add(li, "span", kind === "spotify" ? "♫" : "▣");
+      icon.className = "history-icon";
+    }
+    const copy = add(li, "div");
+    copy.className = "history-copy";
+    add(copy, "strong", `${index + 1}. ${item.title || "Unknown"}`);
+    add(copy, "small", item.subtitle || (kind === "spotify" ? "Spotify" : "Discord activity"));
+  });
+}
+
+function renderHistory() {
+  renderHistoryList("#spotify-history", history.spotify, "spotify");
+  renderHistoryList("#game-history", history.games, "games");
+}
+
+function collectHistory(data) {
+  // Lanyard's pretty Spotify object is present while Discord reports Spotify listening.
+  const spotify = data.spotify;
+  if (data.listening_to_spotify && spotify) {
+    const title = spotify.song || spotify.track_name || "Unknown track";
+    const artist = spotify.artist || spotify.artist_name || "Unknown artist";
+    const trackId = spotify.track_id || `${title}|${artist}`;
+    addHistory("spotify", {
+      key: String(trackId),
+      title,
+      subtitle: artist,
+      image: spotify.album_art_url || ""
+    });
+  }
+
+  // Discord game activities use type 0. Spotify is type 2 and is kept separate.
+  (data.activities || []).filter(activity => activity.type === 0).forEach(activity => {
+    const title = activity.name || activity.details || "Unknown game";
+    const subtitle = activity.details && activity.details !== title
+      ? activity.details
+      : (activity.state || "Played on Discord");
+    const key = `${title}|${activity.application_id || ""}`;
+    addHistory("games", { key, title, subtitle });
+  });
+}
+
+loadHistory();
+renderHistory();
 
 const packs = document.querySelectorAll(".pack");
 packs.forEach(p => p.onclick = () => {
@@ -237,6 +340,8 @@ function show(data) {
   $("#deco").hidden = !deco;
   if (deco) $("#deco").src = `https://cdn.discordapp.com/avatar-decoration-presets/${deco}.png`;
 
+  collectHistory(data);
+
   const custom = data.activities.find(a => a.type === 4);
   const mood = [custom?.emoji?.id ? "" : custom?.emoji?.name, custom?.state].filter(Boolean).join(" ");
   $("#custom").textContent = mood;
@@ -250,7 +355,6 @@ function show(data) {
    ...Object.entries(data.kv || {}).filter(([k]) => k !== "games")
   ].forEach(([k, v]) => { if (v) { add(info, "dt", k); add(info, "dd", v); } });
 
-  showGames(data.kv?.games ? data.kv.games.split(",") : myGames);
   const list = data.activities.filter(a => a.type !== 4);
   $("#ticker").textContent = `★ ${name} is ${label.toLowerCase()} ★ ` + list.map(a => a.type === 2 ? `listening to ${a.details}` : a.name).join(" ★ ");
 
