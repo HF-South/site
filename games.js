@@ -7,18 +7,6 @@ const GAMES = [
   { name: "Call of Duty: Modern Warfare", image: "covers/codmf.avif", percent: 0,  platinum: 0, gold: 0, silver: 0,  bronze: 0 },
 ];
 
-const OWNED = [
-  "cases/redded2-case.jpg",
-  "cases/ac-valhal-drakkared-case.jpg",
-  "cases/codmf-case.jpg",
-  "cases/gtathetrilogy-case.jpg",
-  "cases/minecraft-editions-case.jpg",
-  "cases/gta5-premium-case.jpg",
-  "cases/minecraft-case.jpg",
-  "cases/gta5-case.png",
-  "cases/ac-origin-deluxeedit-case.jpg",
-];
-
 const OWNED = {
   //PS5:  ["cases/ps5-game1.jpg", "cases/ps5-game2.jpg"],
   PS4:  ["cases/redded2-case.jpg", "cases/ac-valhal-drakkared-case.jpg", "cases/codmf-case.jpg", "cases/gtathetrilogy-case.jpg", "cases/minecraft-editions-case.jpg", "cases/gta5-premium-case.jpg", "cases/minecraft-case.jpg", "cases/gta5-case.png", "cases/ac-origin-deluxeedit-case.jpg",],
