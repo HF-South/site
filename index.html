@@ -113,6 +113,38 @@
   .pack .pack-label { display:block; line-height:1.15; }
   .reveal { opacity:0; translate:0 40px; transition:opacity .7s ease, translate .7s ease; }
   .reveal.shown { opacity:1; translate:0 0; }
+  #shelf { text-align:center; }
+  #selector { --c:#1554b8; margin-top:14px; padding:14px 6px; border-radius:14px; background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%); }
+  #selector button, #search { font:inherit; color:#d6d3c4; background:#10110d; border:2px solid #4b5128; border-radius:99px; }
+  #selector button { padding:6px 14px; cursor:pointer; }
+  #tabs button { margin:3px; }
+  #selector #tabs button[aria-pressed="true"] { background:#b6c93a; color:#000; }
+  .tools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px; }
+  #search { padding:6px 14px; min-width:0; }
+  #stage { position:relative; display:flex; justify-content:center; align-items:center; gap:10px; padding:24px 0 36px; touch-action:pan-y; }
+  #stage::after { content:""; position:absolute; bottom:6px; left:50%; width:240px; height:26px; translate:-50% 0; border-radius:50%; background:radial-gradient(closest-side,var(--c),transparent); }
+  #selector .arrow { flex:none; width:40px; height:40px; padding:0; }
+  #cover { position:relative; z-index:1; width:180px; height:var(--h,230px); perspective:800px; animation:float 4s ease-in-out infinite; }
+  @keyframes float { 50% { translate:0 -8px; } }
+  .g3d { position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(30deg); transition:transform .5s; }
+  #cover:hover .g3d { transform:rotateY(0) scale(1.06); }
+  .g3d::before { content:""; position:absolute; top:0; left:0; width:24px; height:100%; background:var(--c); filter:brightness(.7); transform-origin:left; transform:rotateY(90deg); }
+  .g3d.pop { animation:pop .4s ease-out; }
+  @keyframes pop { from { opacity:0; transform:rotateY(75deg) scale(.85); } }
+  .coverface { position:relative; display:grid; place-items:center; width:100%; height:100%; background:#181a13; border:3px solid var(--c); box-shadow:10px 16px 26px #000c; }
+  .coverface img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #cover.sleeve .g3d::before { display:none; }
+  #cover.sleeve .coverface { border:6px solid #e9e4d4; }
+  #selector .peek { width:72px; height:105px; padding:0; border-radius:4px; overflow:hidden; opacity:.55; transform:perspective(500px) rotateY(40deg); }
+  #selector #after { transform:perspective(500px) rotateY(-40deg); }
+  .peek img, #strip img { width:100%; height:100%; object-fit:cover; }
+  #title { color:#b6c93a; text-transform:capitalize; }
+  #strip { position:relative; display:flex; gap:8px; overflow-x:auto; padding:16px 4px 8px; }
+  #selector #strip button { flex:none; width:56px; height:74px; padding:0; border-radius:3px; overflow:hidden; opacity:.5; }
+  #strip button:first-child { margin-left:auto; } #strip button:last-child { margin-right:auto; }
+  #selector #strip button[aria-pressed="true"] { opacity:1; translate:0 -8px; border-color:#fff; }
+  @media (max-width:520px) { #selector .peek { display:none; } #cover { width:160px; } }
+  @media (prefers-reduced-motion:reduce) { #cover, .g3d.pop { animation:none; } .g3d { transition:none; } }
 </style>
 </head>
 <body>
@@ -150,7 +182,19 @@
   <section class="box" id="live"><h2>Right now</h2><div id="acts">Waiting for Discord…</div></section>
   <section class="box" id="shelf" hidden>
     <h2>My games</h2>
-    <div id="rows"></div>
+    <div id="selector">
+      <div id="tabs"></div>
+      <div class="tools"><input id="search" type="search" placeholder="Search this console…" aria-label="Search games"><button id="random">🎲 Pick me a game</button></div>
+      <div id="stage">
+        <button class="arrow" id="prev" aria-label="Previous game">‹</button>
+        <button class="peek" id="before" tabindex="-1" aria-hidden="true"><img alt=""></button>
+        <div id="cover"><div class="g3d"><div class="coverface"><span></span><img alt=""></div></div></div>
+        <button class="peek" id="after" tabindex="-1" aria-hidden="true"><img alt=""></button>
+        <button class="arrow" id="next" aria-label="Next game">›</button>
+      </div>
+      <div aria-live="polite"><h3 id="title"></h3><p id="count"></p></div>
+      <div id="strip"></div>
+    </div>
   </section>
   <section class="box" id="consoles" hidden>
     <h2>My consoles</h2>
@@ -249,56 +293,93 @@ const sum = type => myGames.reduce((n, g) => n + (g[type] || 0), 0);
   add(box, "span", label);
 });
 
-// Game shelves, one row per console (from OWNED in games.js)
+// Game selector (from OWNED in games.js)
 const owned = typeof OWNED === "undefined" ? {} : OWNED;
-const spines = { PS5:"#e8e8ee", PS4:"#1554b8", PS3:"#222428", PS2:"#111216", Wii:"#dfe3e6", Xbox:"#3f8f2a", Switch:"#d9202a" };
-const tall = ["PS2", "Wii", "Xbox"];
-Object.entries(Array.isArray(owned) ? { Games: owned } : owned).forEach(([system, pictures]) => {
-  if (!pictures.length) return;
-  $("#shelf").hidden = false;
-  add($("#rows"), "h3", system);
-  const slider = add($("#rows"), "div");
-  slider.className = "slider";
-  if (spines[system]) slider.style.setProperty("--spine", spines[system]);
-  if (tall.includes(system)) slider.style.setProperty("--h", "183px");
-  const track = add(slider, "div");
-  track.className = "track";
-  pictures.forEach(game => {
-    // A game is either "picture.jpg" or { image, color, sleeve }
-    const { image, color, sleeve } = typeof game === "string" ? { image: game } : game;
-    const wrap = add(track, "div");
-    wrap.className = "case";
-    if (sleeve) wrap.classList.add("sleeve");
-    else if (color) {
-      wrap.classList.add("colored");
-      wrap.style.setProperty("--spine", color);
-    }
-    const box = add(wrap, "div");
-    box.className = "case-box";
-    const img = add(box, "img");
-    img.src = image;
-    img.alt = `${system} ${sleeve ? "disc in a paper sleeve" : "game case"}`;
-    img.draggable = false;
-  });
-  makeDraggable(slider);
-});
+const colors = { PS5:"#8a8a99", PS4:"#1554b8", PS3:"#44464d", PS2:"#3a2f7a", Wii:"#aeb4b8", Xbox:"#3f8f2a", Switch:"#d9202a" };
+const library = Object.entries(Array.isArray(owned) ? { Games: owned } : owned)
+  .filter(([, list]) => list.length)
+  .map(([system, list]) => ({ system, games: list.map(entry => {
+    const g = typeof entry === "string" ? { image: entry } : entry;
+    const fromFile = g.image.split("/").pop().replace(/\.\w+$/, "").replace(/-case$/, "").replace(/-/g, " ");
+    return { ...g, name: g.name || fromFile };
+  }) }));
+let shelf = 0, index = 0;
 
-// Drag with the mouse to move through a row (touch screens can just swipe)
-function makeDraggable(slider) {
-  let grab = null;
-  slider.onpointerdown = e => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    grab = { x:e.clientX, left:slider.scrollLeft };
-    slider.setPointerCapture(e.pointerId);
-    slider.classList.add("dragging");
+function show3d() {
+  const { system, games } = library[shelf], n = games.length, g = games[index];
+  $("#selector").style.setProperty("--c", g.color || colors[system] || "#5c6320");
+  $("#cover").classList.toggle("sleeve", !!g.sleeve);
+  $("#cover").style.setProperty("--h", g.sleeve ? "180px" : "230px");
+  $(".coverface span").textContent = g.name;
+  const img = $(".coverface img");
+  img.hidden = false;
+  img.onerror = () => img.hidden = true;
+  img.src = g.image;
+  img.alt = g.name;
+  $("#before img").src = games[(index - 1 + n) % n].image;
+  $("#after img").src = games[(index + 1) % n].image;
+  $("#title").textContent = g.name;
+  $("#count").textContent = `${system} · ${index + 1} of ${n}`;
+  [...$("#strip").children].forEach((tile, i) => tile.setAttribute("aria-pressed", i === index));
+  const tile = $("#strip").children[index];
+  $("#strip").scrollLeft = tile.offsetLeft - ($("#strip").clientWidth - tile.offsetWidth) / 2;
+  const box = $(".g3d");
+  box.classList.remove("pop");
+  void box.offsetWidth;
+  box.classList.add("pop");
+}
+
+function pickShelf(i) {
+  shelf = i;
+  index = 0;
+  $("#search").value = "";
+  [...$("#tabs").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  $("#strip").replaceChildren();
+  library[i].games.forEach((g, n) => {
+    const tile = add($("#strip"), "button");
+    tile.setAttribute("aria-label", g.name);
+    const img = add(tile, "img");
+    img.src = g.image;
+    img.alt = "";
+    tile.onclick = () => { index = n; show3d(); };
+  });
+  show3d();
+}
+
+function move(step) {
+  const n = library[shelf].games.length;
+  index = (index + step + n) % n;
+  show3d();
+}
+
+if (library.length) {
+  $("#shelf").hidden = false;
+  library.forEach((l, i) => add($("#tabs"), "button", l.system).onclick = () => pickShelf(i));
+  $("#prev").onclick = $("#before").onclick = () => move(-1);
+  $("#next").onclick = $("#after").onclick = () => move(1);
+  $("#random").onclick = () => {
+    const n = library[shelf].games.length;
+    if (n > 1) move(1 + Math.floor(Math.random() * (n - 1)));
   };
-  slider.onpointermove = e => {
-    if (grab) slider.scrollLeft = grab.left - (e.clientX - grab.x);
+  $("#search").oninput = () => {
+    const text = $("#search").value.trim().toLowerCase();
+    const found = library[shelf].games.findIndex(g => g.name.toLowerCase().includes(text));
+    if (text && found >= 0) { index = found; show3d(); }
   };
-  slider.onpointerup = slider.onpointercancel = () => {
-    grab = null;
-    slider.classList.remove("dragging");
+  $("#shelf").onkeydown = e => {
+    if (e.target.id === "search") return;
+    if (e.key === "ArrowLeft") move(-1);
+    if (e.key === "ArrowRight") move(1);
   };
+  let startX = null;
+  $("#stage").onpointerdown = e => startX = e.pointerType === "touch" ? e.clientX : null;
+  $("#stage").onpointerup = e => {
+    if (startX !== null && Math.abs(e.clientX - startX) > 50) move(e.clientX < startX ? 1 : -1);
+    startX = null;
+  };
+  document.querySelectorAll("#selector img").forEach(i => i.draggable = false);
+  // show the section first so the tile row can be measured
+  pickShelf(0);
 }
 
 // My consoles (from CONSOLES in games.js)
