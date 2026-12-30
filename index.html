@@ -55,9 +55,20 @@
   progress, .act img { accent-color:#b6c93a; border-color:#4b5128; }
   .eq i { background:#b6c93a; }
   #trophies { grid-column:1/-1; }
-  .history-list { display:grid; gap:10px; padding:0; margin:14px 0 0; list-style:none; }
-  .history-item { min-width:0; padding:12px; background:#10110d; border:1px solid #343820; }
-  .history-item p { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; margin:4px 0; }
+  .history-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:18px; padding:0; margin:16px 0 0; list-style:none; }
+  .game { --accent:#b6c93a; min-width:0; padding:16px; background:#10110d; border:1px solid #343820; border-top:5px solid var(--accent); box-shadow:4px 4px 0 #000; transition:transform .2s; }
+  .game:hover { transform:translateY(-4px); }
+  .game.done { --accent:#e8b923; background:linear-gradient(160deg,#2b2410,#10110d 60%); }
+  .game-top { display:flex; justify-content:space-between; align-items:start; gap:12px; }
+  .game h3 { font-size:1.1rem; }
+  .percent { font:1.8rem 'Rubik Dirt',Impact,sans-serif; color:var(--accent); }
+  .game small { color:#aaa995; text-transform:uppercase; letter-spacing:.1em; }
+  .bar { height:14px; margin:8px 0 14px; padding:2px; border:1px solid #4b5128; }
+  .bar i { display:block; height:100%; background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 10px); }
+  .cups { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .cup { display:grid; justify-items:center; padding:8px 2px; background:#181a13; border-bottom:3px solid var(--c); }
+  .cup strong { font-size:1.4rem; color:var(--c); }
+  .cup span { font-size:.7rem; color:#aaa995; }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
   .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
@@ -145,17 +156,25 @@ const clock = ms => {
 // Trophy list (the games come from games.js)
 (typeof GAMES === "undefined" ? [] : GAMES).forEach(g => {
   const li = add($("#trophy-list"), "li");
-  li.className = "history-item";
-  const top = add(li, "p");
-  add(top, "strong", g.name);
-  add(top, "span", g.percent >= 100 ? "Finished" : `${g.percent}%`);
-  const bar = add(li, "progress");
-  bar.max = 100;
-  bar.value = g.percent;
-  bar.setAttribute("aria-label", `${g.name} progress`);
-  const cups = add(li, "p");
+  const done = g.percent >= 100;
+  li.className = done ? "game done" : "game";
+  const top = add(li, "div");
+  top.className = "game-top";
+  add(top, "h3", g.name);
+  add(top, "span", `${g.percent}%`).className = "percent";
+  add(li, "small", done ? "★ Finished" : "In progress");
+  const bar = add(li, "div");
+  bar.className = "bar";
+  bar.setAttribute("aria-hidden", "true");
+  add(bar, "i").style.width = `${Math.min(100, Math.max(0, g.percent))}%`;
+  const cups = add(li, "div");
+  cups.className = "cups";
   [["Platinum","#9fd8ff"], ["Gold","#e8b923"], ["Silver","#c9ccd1"], ["Bronze","#cd7f45"]].forEach(([type, color]) => {
-    add(cups, "span", `🏆 ${type}: ${g[type.toLowerCase()] || 0}`).style.color = color;
+    const cup = add(cups, "div");
+    cup.className = "cup";
+    cup.style.setProperty("--c", color);
+    add(cup, "strong", String(g[type.toLowerCase()] || 0));
+    add(cup, "span", type);
   });
 });
 
