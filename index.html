@@ -76,13 +76,12 @@
   @keyframes fill { from { width:0; } }
   @media (prefers-reduced-motion:reduce) { .bar i { animation:none; } .game { transition:none; } }
   #shelf { grid-column:1/-1; }
-  .slider { overflow:hidden; margin-top:10px; padding:12px 0; -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); }
-  #track { display:flex; width:max-content; animation:glide linear infinite; }
-  .slider:hover #track, .slider:active #track { animation-play-state:paused; }
-  #track img { width:130px; height:165px; margin-right:18px; object-fit:contain; filter:drop-shadow(4px 5px 0 #000); transition:transform .25s; }
+  .slider { overflow-x:auto; margin-top:10px; padding:14px 0; cursor:grab; scrollbar-width:thin; scrollbar-color:#5c6320 transparent; }
+  .slider.dragging { cursor:grabbing; user-select:none; }
+  #track { display:flex; gap:18px; width:max-content; padding:0 6px; }
+  #track img { width:130px; height:165px; object-fit:contain; filter:drop-shadow(4px 5px 0 #000); transition:transform .25s; }
   #track img:hover { transform:translateY(-8px) scale(1.05); }
-  @keyframes glide { to { transform:translateX(-50%); } }
-  @media (prefers-reduced-motion:reduce) { .slider { overflow-x:auto; } #track { animation:none; } #track img { transition:none; } }
+  @media (prefers-reduced-motion:reduce) { #track img { transition:none; } }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
   .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
@@ -222,15 +221,30 @@ const sum = type => myGames.reduce((n, g) => n + (g[type] || 0), 0);
 const owned = typeof OWNED === "undefined" ? [] : OWNED;
 if (owned.length) {
   $("#shelf").hidden = false;
-  // Repeat short lists so the row is always full, then double it for a seamless loop.
-  const half = Array(Math.ceil(8 / owned.length)).fill(owned).flat();
-  [...half, ...half].forEach((src, i) => {
+  owned.forEach(src => {
     const img = add($("#track"), "img");
     img.src = src;
-    img.alt = i < owned.length ? "Game case" : "";
+    img.alt = "Game case";
+    img.draggable = false;
   });
-  $("#track").style.animationDuration = `${half.length * 4}s`;
 }
+
+// Drag with the mouse to move through the cases (touch screens can just swipe)
+const slider = $(".slider");
+let grab = null;
+slider.onpointerdown = e => {
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  grab = { x:e.clientX, left:slider.scrollLeft };
+  slider.setPointerCapture(e.pointerId);
+  slider.classList.add("dragging");
+};
+slider.onpointermove = e => {
+  if (grab) slider.scrollLeft = grab.left - (e.clientX - grab.x);
+};
+slider.onpointerup = slider.onpointercancel = () => {
+  grab = null;
+  slider.classList.remove("dragging");
+};
 
 const packs = document.querySelectorAll(".pack");
 packs.forEach(p => p.onclick = () => {
