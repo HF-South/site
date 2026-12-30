@@ -8,7 +8,7 @@ const GAMES = [
 ];
 
 const OWNED = [
-  "cases/redded2-case.avif",
+  "cases/redded2-case.jpg",
   "cases/ac-valhal-drakkared-case.jpg",
   "cases/codmf-case.jpg",
   "cases/gtathetrilogy-case.jpg",

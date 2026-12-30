@@ -79,9 +79,12 @@
   .slider { overflow-x:auto; margin-top:10px; padding:14px 0; cursor:grab; scrollbar-width:thin; scrollbar-color:#5c6320 transparent; }
   .slider.dragging { cursor:grabbing; user-select:none; }
   #track { display:flex; gap:18px; width:max-content; padding:0 6px; }
-  #track img { width:130px; height:165px; object-fit:contain; filter:drop-shadow(4px 5px 0 #000); transition:transform .25s; }
-  #track img:hover { transform:translateY(-8px) scale(1.05); }
-  @media (prefers-reduced-motion:reduce) { #track img { transition:none; } }
+  .case { width:130px; height:165px; perspective:700px; }
+  .case-box { position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(32deg); transition:transform .5s ease; }
+  .case-box::before { content:""; position:absolute; top:0; left:0; width:18px; height:100%; background:linear-gradient(90deg,#062559,#1554b8); transform-origin:left; transform:rotateY(90deg); }
+  #track .case img { display:block; width:100%; height:100%; object-fit:cover; box-shadow:8px 8px 12px #000a; }
+  .case:hover .case-box { transform:rotateY(0deg); }
+  @media (prefers-reduced-motion:reduce) { .case-box { transition:none; } }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
   .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
@@ -222,7 +225,11 @@ const owned = typeof OWNED === "undefined" ? [] : OWNED;
 if (owned.length) {
   $("#shelf").hidden = false;
   owned.forEach(src => {
-    const img = add($("#track"), "img");
+    const wrap = add($("#track"), "div");
+    wrap.className = "case";
+    const box = add(wrap, "div");
+    box.className = "case-box";
+    const img = add(box, "img");
     img.src = src;
     img.alt = "Game case";
     img.draggable = false;
