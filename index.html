@@ -78,7 +78,7 @@
   #shelf { grid-column:1/-1; }
   .slider { overflow-x:auto; margin-top:10px; padding:34px 0 20px; cursor:grab; scrollbar-width:thin; scrollbar-color:#5c6320 transparent; }
   .slider.dragging { cursor:grabbing; user-select:none; }
-  .track { display:flex; width:max-content; padding:0 12px; }
+  .track { display:flex; align-items:flex-end; width:max-content; padding:0 12px; }
   .case { position:relative; flex:none; width:130px; height:var(--h,165px); perspective:700px; }
   .case + .case { margin-left:-42px; }
   .case:hover { z-index:2; }
@@ -89,6 +89,10 @@
   @media (prefers-reduced-motion:reduce) { .case-box { transition:none; } }
   #rows h3 { margin-top:16px; color:#b6c93a; }
   #rows .slider { border-bottom:6px solid #4b5128; margin-top:0; }
+  .track .case.colored img { border:solid var(--spine); border-width:5px 4px 5px 2px; }
+  .case.sleeve { height:130px; }
+  .case.sleeve .case-box::before { display:none; }
+  .track .case.sleeve img { object-fit:contain; padding:5px; background:#e9e4d4; }
   #consoles { grid-column:1/-1; }
   #console-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px; padding:0; margin-top:16px; list-style:none; }
   #console-list li { padding:12px; text-align:center; font-weight:700; background:#10110d; border:1px solid #343820; box-shadow:4px 4px 0 #000; transition:transform .2s; }
@@ -247,14 +251,21 @@ Object.entries(Array.isArray(owned) ? { Games: owned } : owned).forEach(([system
   if (tall.includes(system)) slider.style.setProperty("--h", "183px");
   const track = add(slider, "div");
   track.className = "track";
-  pictures.forEach(src => {
+  pictures.forEach(game => {
+    // A game is either "picture.jpg" or { image, color, sleeve }
+    const { image, color, sleeve } = typeof game === "string" ? { image: game } : game;
     const wrap = add(track, "div");
     wrap.className = "case";
+    if (sleeve) wrap.classList.add("sleeve");
+    else if (color) {
+      wrap.classList.add("colored");
+      wrap.style.setProperty("--spine", color);
+    }
     const box = add(wrap, "div");
     box.className = "case-box";
     const img = add(box, "img");
-    img.src = src;
-    img.alt = `${system} game case`;
+    img.src = image;
+    img.alt = `${system} ${sleeve ? "disc in a paper sleeve" : "game case"}`;
     img.draggable = false;
   });
   makeDraggable(slider);

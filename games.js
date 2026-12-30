@@ -12,7 +12,7 @@ const OWNED = {
   PS4:  ["cases/redded2-case.jpg", "cases/ac-valhal-drakkared-case.jpg", "cases/codmf-case.jpg", "cases/gtathetrilogy-case.jpg", "cases/minecraft-editions-case.jpg", "cases/gta5-premium-case.jpg", "cases/minecraft-case.jpg", "cases/gta5-case.png", "cases/ac-origin-deluxeedit-case.jpg",],
   //PS3:  ["cases/ps3-game1.jpg"],
   //PS2:  ["cases/ps2-game1.jpg"],
-  Wii:  ["cases/mario-bros-case.jpg", "cases/mariokart-case.jpg", "cases/wii-sports-case.jpg", "cases/wii-sports-resort-case.png",],
+  Wii:  [ { image: "cases/mario-bros.jpg", color: "#d81f26" }, "cases/mariokart-case.jpg", { image: "wii-sports-case.jpg", sleeve: true }, { image: "cases/wii-sports-resort-case.png", sleeve: true }, ],
 };
 
 const CONSOLES = [
