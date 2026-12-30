@@ -141,6 +141,20 @@
   #scrub::-moz-range-thumb { width:30px; height:14px; border-radius:99px; background:#b6c93a; border:2px solid #000; box-shadow:0 0 12px var(--c); }
   @media (max-width:520px) { #stage { --gap:78px; } }
   @media (prefers-reduced-motion:reduce) { .cf, .coverface { transition:none; } #title.fresh { animation:none; } }
+  /* carousel backdrop and mirrored floor */
+  #selector { position:relative; isolation:isolate; overflow:hidden; }
+  #backdrop { position:absolute; inset:-40px; z-index:-1; background-position:center; background-size:cover; filter:blur(24px) brightness(.35); }
+  #stage { height:350px; }
+  #stage::after { bottom:66px; }
+  .cf { bottom:88px; }
+  .mirror { position:absolute; top:calc(100% + 4px); left:0; width:100%; height:40%; background-size:cover; background-position:center bottom; transform:scaleY(-1); opacity:.4; -webkit-mask-image:linear-gradient(to top,#000,transparent 85%); mask-image:linear-gradient(to top,#000,transparent 85%); }
+  .cf.current .mirror { opacity:.65; }
+  /* trophy cards */
+  .banner { position:relative; height:150px; margin:-16px -16px 10px; overflow:hidden; background:#242719; }
+  .banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; }
+  .banner .game-top { position:absolute; inset:auto 0 0; align-items:flex-end; padding:40px 14px 8px; background:linear-gradient(transparent,#000000e6 65%); text-shadow:0 2px 4px #000; }
+  .game.unplayed { --accent:#777a70; filter:grayscale(1) brightness(.75); transition:filter .3s, transform .2s; }
+  .game.unplayed:hover { filter:none; }
 </style>
 </head>
 <body>
@@ -180,6 +194,7 @@
     <h2>My games</h2>
     <div id="selector">
       <div id="tabs"></div>
+      <div id="backdrop"></div>
       <div id="stage"></div>
       <div aria-live="polite"><h3 id="title"></h3><p id="count"></p></div>
       <div class="controls">
@@ -245,18 +260,21 @@ const clock = ms => {
   const li = add($("#trophy-list"), "li");
   const done = g.percent >= 100;
   li.className = done ? "game done" : "game";
+  if (!g.percent) li.classList.add("unplayed");
+  const banner = add(li, "div");
+  banner.className = "banner";
   if (g.image) {
-    const cover = add(li, "img");
-    cover.className = "cover";
+    const cover = add(banner, "img");
     cover.src = g.image;
     cover.alt = "";
+    cover.loading = "lazy";
     cover.onerror = () => cover.remove();
   }
-  const top = add(li, "div");
+  const top = add(banner, "div");
   top.className = "game-top";
   add(top, "h3", g.name);
   add(top, "span", `${g.percent}%`).className = "percent";
-  add(li, "small", done ? "★ Finished" : "In progress");
+  add(li, "small", done ? "★ Finished" : g.percent ? "In progress" : "Not started");
   const bar = add(li, "div");
   bar.className = "bar";
   bar.setAttribute("aria-hidden", "true");
@@ -302,6 +320,8 @@ let shelf = 0, index = 0, swiped = false;
 function show3d() {
   const { system, games } = library[shelf], n = games.length, g = games[index];
   $("#selector").style.setProperty("--c", g.color || colors[system] || "#5c6320");
+  $("#backdrop").style.backgroundImage = `url("${encodeURI(g.image)}")`;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $("#backdrop").animate([{ opacity:0 }, { opacity:1 }], 600);
   [...$("#stage").children].forEach((el, i) => {
     const d = i - index, far = Math.abs(d);
     const turn = d === 0 ? 20 : d < 0 ? 48 : -48;
@@ -340,6 +360,9 @@ function pickShelf(i) {
     img.alt = g.name;
     img.draggable = false;
     img.onerror = () => img.remove();
+    const mirror = add(el, "div");
+    mirror.className = "mirror";
+    mirror.style.backgroundImage = `url("${encodeURI(g.image)}")`;
     el.onclick = () => { if (!swiped) { index = n; show3d(); } };
   });
   show3d();
