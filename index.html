@@ -75,6 +75,14 @@
   .bar i { animation:fill 1.2s ease-out; }
   @keyframes fill { from { width:0; } }
   @media (prefers-reduced-motion:reduce) { .bar i { animation:none; } .game { transition:none; } }
+  #shelf { grid-column:1/-1; }
+  .slider { overflow:hidden; margin-top:10px; padding:12px 0; -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); }
+  #track { display:flex; width:max-content; animation:glide linear infinite; }
+  .slider:hover #track, .slider:active #track { animation-play-state:paused; }
+  #track img { width:130px; height:165px; margin-right:18px; object-fit:contain; filter:drop-shadow(4px 5px 0 #000); transition:transform .25s; }
+  #track img:hover { transform:translateY(-8px) scale(1.05); }
+  @keyframes glide { to { transform:translateX(-50%); } }
+  @media (prefers-reduced-motion:reduce) { .slider { overflow-x:auto; } #track { animation:none; } #track img { transition:none; } }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
   .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
@@ -121,6 +129,10 @@
   </section>
   </div>
   <section class="box" id="live"><h2>Right now</h2><div id="acts">Waiting for Discord…</div></section>
+  <section class="box" id="shelf" hidden>
+    <h2>My games</h2>
+    <div class="slider"><div id="track"></div></div>
+  </section>
   <section class="box" id="trophies">
     <h2>Trophy progress</h2>
     <div id="totals" class="cups"></div>
@@ -205,6 +217,20 @@ const sum = type => myGames.reduce((n, g) => n + (g[type] || 0), 0);
   add(box, "strong", String(value));
   add(box, "span", label);
 });
+
+// Game case slider (pictures come from OWNED in games.js)
+const owned = typeof OWNED === "undefined" ? [] : OWNED;
+if (owned.length) {
+  $("#shelf").hidden = false;
+  // Repeat short lists so the row is always full, then double it for a seamless loop.
+  const half = Array(Math.ceil(8 / owned.length)).fill(owned).flat();
+  [...half, ...half].forEach((src, i) => {
+    const img = add($("#track"), "img");
+    img.src = src;
+    img.alt = i < owned.length ? "Game case" : "";
+  });
+  $("#track").style.animationDuration = `${half.length * 4}s`;
+}
 
 const packs = document.querySelectorAll(".pack");
 packs.forEach(p => p.onclick = () => {
