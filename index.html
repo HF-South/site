@@ -69,6 +69,12 @@
   .cup { display:grid; justify-items:center; padding:8px 2px; background:#181a13; border-bottom:3px solid var(--c); }
   .cup strong { font-size:1.4rem; color:var(--c); }
   .cup span { font-size:.7rem; color:#aaa995; }
+  #totals { margin-top:14px; }
+  #totals .cup { --c:#b6c93a; border:1px dashed #5c6320; }
+  .cover { display:block; width:calc(100% + 32px); height:140px; margin:-16px -16px 12px; object-fit:cover; }
+  .bar i { animation:fill 1.2s ease-out; }
+  @keyframes fill { from { width:0; } }
+  @media (prefers-reduced-motion:reduce) { .bar i { animation:none; } .game { transition:none; } }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
   .pack { width:92px; height:140px; padding:34px 6px 6px; border-radius:4px; background:linear-gradient(var(--top) 28%,#d6d3c4 28%); color:#111; transition:transform .2s; }
@@ -117,6 +123,7 @@
   <section class="box" id="live"><h2>Right now</h2><div id="acts">Waiting for Discord…</div></section>
   <section class="box" id="trophies">
     <h2>Trophy progress</h2>
+    <div id="totals" class="cups"></div>
     <ul id="trophy-list" class="history-list"></ul>
   </section>
 </main>
@@ -158,6 +165,13 @@ const clock = ms => {
   const li = add($("#trophy-list"), "li");
   const done = g.percent >= 100;
   li.className = done ? "game done" : "game";
+  if (g.image) {
+    const cover = add(li, "img");
+    cover.className = "cover";
+    cover.src = g.image;
+    cover.alt = "";
+    cover.onerror = () => cover.remove();
+  }
   const top = add(li, "div");
   top.className = "game-top";
   add(top, "h3", g.name);
@@ -176,6 +190,20 @@ const clock = ms => {
     add(cup, "strong", String(g[type.toLowerCase()] || 0));
     add(cup, "span", type);
   });
+});
+
+// Totals across every game in games.js
+const myGames = typeof GAMES === "undefined" ? [] : GAMES;
+const sum = type => myGames.reduce((n, g) => n + (g[type] || 0), 0);
+[["Games", myGames.length],
+ ["Finished", myGames.filter(g => g.percent >= 100).length],
+ ["Platinums", sum("platinum")],
+ ["Trophies", sum("platinum") + sum("gold") + sum("silver") + sum("bronze")]
+].forEach(([label, value]) => {
+  const box = add($("#totals"), "div");
+  box.className = "cup";
+  add(box, "strong", String(value));
+  add(box, "span", label);
 });
 
 const packs = document.querySelectorAll(".pack");
