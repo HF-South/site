@@ -76,14 +76,16 @@
   @keyframes fill { from { width:0; } }
   @media (prefers-reduced-motion:reduce) { .bar i { animation:none; } .game { transition:none; } }
   #shelf { grid-column:1/-1; }
-  .slider { overflow-x:auto; margin-top:10px; padding:14px 0; cursor:grab; scrollbar-width:thin; scrollbar-color:#5c6320 transparent; }
+  .slider { overflow-x:auto; margin-top:10px; padding:34px 0 20px; cursor:grab; scrollbar-width:thin; scrollbar-color:#5c6320 transparent; }
   .slider.dragging { cursor:grabbing; user-select:none; }
-  #track { display:flex; gap:18px; width:max-content; padding:0 6px; }
-  .case { width:130px; height:165px; perspective:700px; }
+  #track { display:flex; width:max-content; padding:0 12px; }
+  .case { position:relative; flex:none; width:130px; height:165px; perspective:700px; }
+  .case + .case { margin-left:-42px; }
+  .case:hover { z-index:2; }
   .case-box { position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(32deg); transition:transform .5s ease; }
   .case-box::before { content:""; position:absolute; top:0; left:0; width:18px; height:100%; background:linear-gradient(90deg,#062559,#1554b8); transform-origin:left; transform:rotateY(90deg); }
   #track .case img { display:block; width:100%; height:100%; object-fit:cover; box-shadow:8px 8px 12px #000a; }
-  .case:hover .case-box { transform:rotateY(0deg); }
+  .case:hover .case-box { transform:translateY(-22px) rotateY(0deg) scale(1.08); }
   @media (prefers-reduced-motion:reduce) { .case-box { transition:none; } }
   #packs { grid-column:1/-1; text-align:center; }
   .row { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0; }
