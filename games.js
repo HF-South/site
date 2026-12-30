@@ -15,7 +15,6 @@ const OWNED = {
   Wii:  ["cases/mario-bros-case.jpg", "cases/mariokart-case.jpg", "cases/wii-sports-case.jpg", "cases/wii-sports-resort-case.png",],
 };
 
-// Your consoles
 const CONSOLES = [
   //{ name: "PlayStation 5", image: "consoles/ps5.png" },
   { name: "PlayStation 4", image: "consoles/ps4.png" },
