@@ -9,10 +9,33 @@ const GAMES = [
 
 const OWNED = {
   //PS5:  ["cases/ps5-game1.jpg", "cases/ps5-game2.jpg"],
-  PS4:  ["cases/redded2-case.jpg", "cases/ac-valhal-drakkared-case.jpg", "cases/codmf-case.jpg", "cases/gtathetrilogy-case.jpg", "cases/minecraft-editions-case.jpg", "cases/gta5-premium-case.jpg", "cases/minecraft-case.jpg", "cases/gta5-case.png", "cases/ac-origin-deluxeedit-case.jpg", "cases/ac-chronicals-case.jpg", "cases/ac-ezio-case.jpg", "cases/ac-flag-case.jpg", "cases/ac-oddesy.jpg", "cases/ac-unity-case.jpg", "cases/battlefield1-case.jpg", "cases/battlefieldV.jpg", "cases/cod-ww2.jpg",],
+  PS4: [
+    { image: "cases/redded2-case.jpg", name: "Red Dead Redemption 2" },
+    { image: "cases/ac-valhal-drakkared-case.jpg", name: "Assassin's Creed Valhalla: Drakkar Edition" },
+    { image: "cases/codmf-case.jpg", name: "Call of Duty: Modern Warfare" },
+    { image: "cases/gtathetrilogy-case.jpg", name: "Grand Theft Auto: The Trilogy – The Definitive Edition" },
+    { image: "cases/minecraft-editions-case.jpg", name: "Minecraft Edition" },
+    { image: "cases/gta5-premium-case.jpg", name: "Grand Theft Auto V: Premium Edition" },
+    { image: "cases/minecraft-case.jpg", name: "Minecraft" },
+    { image: "cases/gta5-case.png", name: "Grand Theft Auto V" },
+    { image: "cases/ac-origin-deluxeedit-case.jpg", name: "Assassin's Creed Origins: Deluxe Edition" },
+    { image: "cases/ac-chronicals-case.jpg", name: "Assassin's Creed Chronicles" },
+    { image: "cases/ac-ezio-case.jpg", name: "Assassin's Creed: The Ezio Collection" },
+    { image: "cases/ac-flag-case.jpg", name: "Assassin's Creed IV: Black Flag" },
+    { image: "cases/ac-oddesy.jpg", name: "Assassin's Creed Odyssey" },
+    { image: "cases/ac-unity-case.jpg", name: "Assassin's Creed Unity" },
+    { image: "cases/battlefield1-case.jpg", name: "Battlefield 1" },
+    { image: "cases/battlefieldV.jpg", name: "Battlefield V" },
+    { image: "cases/cod-ww2.jpg", name: "Call of Duty: WWII" },
+  ],
   //PS3:  ["cases/ps3-game1.jpg"],
   //PS2:  ["cases/ps2-game1.jpg"],
-  Wii:  [ { image: "cases/mario-bros-case.jpg", color: "#d81f26" }, "cases/mariokart-case.jpg", { image: "cases/wii-sports-case.jpg", sleeve: true }, { image: "cases/wii-sports-resort-case.jpg", sleeve: true }, ],
+  Wii: [
+    { image: "cases/mario-bros-case.jpg", name: "Super Mario Bros. Wii", color: "#d81f26" },
+    { image: "cases/mariokart-case.jpg", name: "Mario Kart Wii" },
+    { image: "cases/wii-sports-case.jpg", name: "Wii Sports", sleeve: true },
+    { image: "cases/wii-sports-resort-case.jpg", name: "Wii Sports Resort", sleeve: true },
+  ],
 };
 
 const CONSOLES = [
