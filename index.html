@@ -182,6 +182,16 @@
   #console-list li[aria-expanded="true"] { border-color:#2b3f8f; }
   @keyframes open { from { opacity:0; transform:scaleY(.6); } }
   @media (prefers-reduced-motion:reduce) { #save { animation:none; } }
+  /* trophy cabinet */
+  #cabinet { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:16px; padding:14px 6px 8px; text-align:center; background:#10110d; border:4px solid #4a3320; box-shadow:inset 0 0 30px #000; }
+  .stack { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-width:0; }
+  .pile { display:flex; flex-wrap:wrap-reverse; justify-content:center; align-content:flex-start; gap:2px; max-width:84px; min-height:28px; padding-bottom:4px; border-bottom:5px solid #6b4a2c; width:100%; }
+  .pile svg { width:24px; height:24px; animation:drop .4s ease-out; }
+  .stack strong { margin-top:6px; font-size:1.4rem; }
+  .stack span { text-transform:capitalize; font-size:.8rem; }
+  .stack small { font-size:.65rem; color:#aaa995; }
+  @keyframes drop { from { opacity:0; translate:0 -12px; } }
+  @media (prefers-reduced-motion:reduce) { .pile svg { animation:none; } }
 </style>
 </head>
 <body>
@@ -248,6 +258,7 @@
   <section class="box" id="trophies">
     <h2>Trophy progress</h2>
     <div id="totals" class="cups"></div>
+    <div id="cabinet"></div>
     <ul id="trophy-list" class="history-list"></ul>
   </section>
 </main>
@@ -496,6 +507,21 @@ $("#copy-psn").onclick = async () => {
     $("#copied").textContent = "My PSN ID is Geennukubu";
   }
 };
+
+// Trophy cabinet: stacks of pixel cups, counted from GAMES
+const cupArt = '<svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h6v1h2v3H9v1H8v1H7v2h2v2H3V9h2V7H4V6H3V5H1V2h2zM2 3v1h1V3zM9 3v1h1V3z"/></svg>';
+[["bronze","#cd7f45",10], ["silver","#c9ccd1",10], ["gold","#e8b923",5], ["platinum","#9fd8ff",1]].forEach(([type, color, each]) => {
+  const total = (typeof GAMES === "undefined" ? [] : GAMES).reduce((n, g) => n + (g[type] || 0), 0);
+  const column = add($("#cabinet"), "div");
+  column.className = "stack";
+  column.style.color = color;
+  const cups = add(column, "div");
+  cups.className = "pile";
+  cups.innerHTML = cupArt.repeat(Math.ceil(total / each));
+  add(column, "strong", String(total));
+  add(column, "span", type);
+  add(column, "small", each > 1 ? `1 cup = up to ${each}` : "1 cup = 1");
+});
 
 const packs = document.querySelectorAll(".pack");
 packs.forEach(p => p.onclick = () => {
