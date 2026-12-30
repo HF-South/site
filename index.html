@@ -114,37 +114,32 @@
   .reveal { opacity:0; translate:0 40px; transition:opacity .7s ease, translate .7s ease; }
   .reveal.shown { opacity:1; translate:0 0; }
   #shelf { text-align:center; }
-  #selector { --c:#1554b8; margin-top:14px; padding:14px 6px; border-radius:14px; background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%); }
-  #selector button, #search { font:inherit; color:#d6d3c4; background:#10110d; border:2px solid #4b5128; border-radius:99px; }
-  #selector button { padding:6px 14px; cursor:pointer; }
-  #tabs button { margin:3px; }
-  #selector #tabs button[aria-pressed="true"] { background:#b6c93a; color:#000; }
-  .tools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px; }
-  #search { padding:6px 14px; min-width:0; }
-  #stage { position:relative; display:flex; justify-content:center; align-items:center; gap:10px; padding:24px 0 36px; touch-action:pan-y; }
-  #stage::after { content:""; position:absolute; bottom:6px; left:50%; width:240px; height:26px; translate:-50% 0; border-radius:50%; background:radial-gradient(closest-side,var(--c),transparent); }
-  #selector .arrow { flex:none; width:40px; height:40px; padding:0; }
-  #cover { position:relative; z-index:1; width:180px; height:var(--h,230px); perspective:800px; animation:float 4s ease-in-out infinite; }
-  @keyframes float { 50% { translate:0 -8px; } }
-  .g3d { position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateY(30deg); transition:transform .5s; }
-  #cover:hover .g3d { transform:rotateY(0) scale(1.06); }
-  .g3d::before { content:""; position:absolute; top:0; left:0; width:24px; height:100%; background:var(--c); filter:brightness(.7); transform-origin:left; transform:rotateY(90deg); }
-  .g3d.pop { animation:pop .4s ease-out; }
-  @keyframes pop { from { opacity:0; transform:rotateY(75deg) scale(.85); } }
-  .coverface { position:relative; display:grid; place-items:center; width:100%; height:100%; background:#181a13; border:3px solid var(--c); box-shadow:10px 16px 26px #000c; }
+  #selector { --c:#1554b8; margin-top:14px; padding:14px 4px; border-radius:14px; background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--c) 50%,transparent),transparent 70%); }
+  #tabs button { margin:3px; padding:6px 18px; color:#d6d3c4; background:#10110d; border:2px solid #4b5128; border-radius:99px; }
+  #tabs button[aria-pressed="true"] { background:#b6c93a; color:#000; }
+  #stage { --gap:120px; position:relative; height:310px; overflow:hidden; perspective:1000px; touch-action:pan-y; }
+  #stage::after { content:""; position:absolute; bottom:8px; left:50%; width:260px; height:28px; translate:-50% 0; border-radius:50%; background:radial-gradient(closest-side,var(--c),transparent); }
+  .cf { position:absolute; left:50%; bottom:44px; width:170px; height:220px; margin-left:-85px; transform-style:preserve-3d; cursor:pointer; transition:transform .65s cubic-bezier(.22,1,.36,1), opacity .4s; }
+  .cf.sleeve { height:170px; }
+  .coverface { position:absolute; inset:0; display:grid; place-items:center; padding:8px; background:#181a13; border:3px solid var(--case); box-shadow:0 18px 28px #000c; filter:brightness(.5); transition:filter .5s; }
   .coverface img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  #cover.sleeve .g3d::before { display:none; }
-  #cover.sleeve .coverface { border:6px solid #e9e4d4; }
-  #selector .peek { width:72px; height:105px; padding:0; border-radius:4px; overflow:hidden; opacity:.55; transform:perspective(500px) rotateY(40deg); }
-  #selector #after { transform:perspective(500px) rotateY(-40deg); }
-  .peek img, #strip img { width:100%; height:100%; object-fit:cover; }
+  .cf.current .coverface { filter:none; }
+  .cf::before, .cf::after { content:""; position:absolute; top:0; width:22px; height:100%; background:var(--case); filter:brightness(.6); }
+  .cf::before { left:0; transform-origin:left; transform:rotateY(90deg); }
+  .cf::after { right:0; transform-origin:right; transform:rotateY(-90deg); }
+  .cf.sleeve::before, .cf.sleeve::after { display:none; }
+  .cf.sleeve .coverface { border:6px solid #e9e4d4; }
   #title { color:#b6c93a; text-transform:capitalize; }
-  #strip { position:relative; display:flex; gap:8px; overflow-x:auto; padding:16px 4px 8px; }
-  #selector #strip button { flex:none; width:56px; height:74px; padding:0; border-radius:3px; overflow:hidden; opacity:.5; }
-  #strip button:first-child { margin-left:auto; } #strip button:last-child { margin-right:auto; }
-  #selector #strip button[aria-pressed="true"] { opacity:1; translate:0 -8px; border-color:#fff; }
-  @media (max-width:520px) { #selector .peek { display:none; } #cover { width:160px; } }
-  @media (prefers-reduced-motion:reduce) { #cover, .g3d.pop { animation:none; } .g3d { transition:none; } }
+  #title.fresh { animation:rise .4s ease-out; }
+  @keyframes rise { from { opacity:0; translate:0 10px; } }
+  .controls { display:flex; align-items:center; gap:12px; max-width:460px; margin:14px auto 0; padding:0 6px; }
+  .controls button { flex:none; width:40px; height:40px; padding:0; color:#d6d3c4; background:#10110d; border:2px solid #4b5128; border-radius:50%; }
+  .controls button:hover { border-color:var(--c); box-shadow:0 0 14px var(--c); }
+  #scrub { -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:8px; border-radius:99px; background:linear-gradient(90deg,var(--c) var(--fill,0%),#10110d var(--fill,0%)); border:1px solid #4b5128; cursor:pointer; }
+  #scrub::-webkit-slider-thumb { -webkit-appearance:none; width:34px; height:18px; border-radius:99px; background:#b6c93a; border:2px solid #000; box-shadow:0 0 12px var(--c); }
+  #scrub::-moz-range-thumb { width:30px; height:14px; border-radius:99px; background:#b6c93a; border:2px solid #000; box-shadow:0 0 12px var(--c); }
+  @media (max-width:520px) { #stage { --gap:78px; } }
+  @media (prefers-reduced-motion:reduce) { .cf, .coverface { transition:none; } #title.fresh { animation:none; } }
 </style>
 </head>
 <body>
@@ -184,16 +179,13 @@
     <h2>My games</h2>
     <div id="selector">
       <div id="tabs"></div>
-      <div class="tools"><input id="search" type="search" placeholder="Search this console…" aria-label="Search games"><button id="random">🎲 Pick me a game</button></div>
-      <div id="stage">
-        <button class="arrow" id="prev" aria-label="Previous game">‹</button>
-        <button class="peek" id="before" tabindex="-1" aria-hidden="true"><img alt=""></button>
-        <div id="cover"><div class="g3d"><div class="coverface"><span></span><img alt=""></div></div></div>
-        <button class="peek" id="after" tabindex="-1" aria-hidden="true"><img alt=""></button>
-        <button class="arrow" id="next" aria-label="Next game">›</button>
-      </div>
+      <div id="stage"></div>
       <div aria-live="polite"><h3 id="title"></h3><p id="count"></p></div>
-      <div id="strip"></div>
+      <div class="controls">
+        <button id="prev" aria-label="Previous game">‹</button>
+        <input id="scrub" type="range" min="0" value="0" aria-label="Browse games">
+        <button id="next" aria-label="Next game">›</button>
+      </div>
     </div>
   </section>
   <section class="box" id="consoles" hidden>
@@ -303,45 +295,51 @@ const library = Object.entries(Array.isArray(owned) ? { Games: owned } : owned)
     const fromFile = g.image.split("/").pop().replace(/\.\w+$/, "").replace(/-case$/, "").replace(/-/g, " ");
     return { ...g, name: g.name || fromFile };
   }) }));
-let shelf = 0, index = 0;
+let shelf = 0, index = 0, swiped = false;
 
+// Slide every case to its place around the chosen one
 function show3d() {
   const { system, games } = library[shelf], n = games.length, g = games[index];
   $("#selector").style.setProperty("--c", g.color || colors[system] || "#5c6320");
-  $("#cover").classList.toggle("sleeve", !!g.sleeve);
-  $("#cover").style.setProperty("--h", g.sleeve ? "180px" : "230px");
-  $(".coverface span").textContent = g.name;
-  const img = $(".coverface img");
-  img.hidden = false;
-  img.onerror = () => img.hidden = true;
-  img.src = g.image;
-  img.alt = g.name;
-  $("#before img").src = games[(index - 1 + n) % n].image;
-  $("#after img").src = games[(index + 1) % n].image;
-  $("#title").textContent = g.name;
+  [...$("#stage").children].forEach((el, i) => {
+    const d = i - index, far = Math.abs(d);
+    const turn = d === 0 ? 20 : d < 0 ? 48 : -48;
+    el.style.transform = `translateX(calc(var(--gap) * ${d} + ${Math.sign(d) * 25}px)) translateZ(${d ? -60 - far * 70 : 40}px) rotateY(${turn}deg)`;
+    el.style.opacity = far > 2 ? 0 : 1;
+    el.style.pointerEvents = far > 2 ? "none" : "auto";
+    el.style.zIndex = 10 - far;
+    el.classList.toggle("current", d === 0);
+  });
+  const title = $("#title");
+  title.textContent = g.name;
+  title.classList.remove("fresh");
+  void title.offsetWidth;
+  title.classList.add("fresh");
   $("#count").textContent = `${system} · ${index + 1} of ${n}`;
-  [...$("#strip").children].forEach((tile, i) => tile.setAttribute("aria-pressed", i === index));
-  const tile = $("#strip").children[index];
-  $("#strip").scrollLeft = tile.offsetLeft - ($("#strip").clientWidth - tile.offsetWidth) / 2;
-  const box = $(".g3d");
-  box.classList.remove("pop");
-  void box.offsetWidth;
-  box.classList.add("pop");
+  $("#scrub").value = index;
+  $("#scrub").style.setProperty("--fill", `${n > 1 ? index / (n - 1) * 100 : 100}%`);
 }
 
 function pickShelf(i) {
   shelf = i;
-  index = 0;
-  $("#search").value = "";
+  const { system, games } = library[i];
+  index = Math.floor((games.length - 1) / 2);   // start in the middle so both sides are filled
   [...$("#tabs").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
-  $("#strip").replaceChildren();
-  library[i].games.forEach((g, n) => {
-    const tile = add($("#strip"), "button");
-    tile.setAttribute("aria-label", g.name);
-    const img = add(tile, "img");
+  $("#scrub").max = games.length - 1;
+  $("#stage").replaceChildren();
+  games.forEach((g, n) => {
+    const el = add($("#stage"), "div");
+    el.className = g.sleeve ? "cf sleeve" : "cf";
+    el.style.setProperty("--case", g.color || colors[system] || "#5c6320");
+    const face = add(el, "div");
+    face.className = "coverface";
+    add(face, "span", g.name);
+    const img = add(face, "img");
     img.src = g.image;
-    img.alt = "";
-    tile.onclick = () => { index = n; show3d(); };
+    img.alt = g.name;
+    img.draggable = false;
+    img.onerror = () => img.remove();
+    el.onclick = () => { if (!swiped) { index = n; show3d(); } };
   });
   show3d();
 }
@@ -355,30 +353,22 @@ function move(step) {
 if (library.length) {
   $("#shelf").hidden = false;
   library.forEach((l, i) => add($("#tabs"), "button", l.system).onclick = () => pickShelf(i));
-  $("#prev").onclick = $("#before").onclick = () => move(-1);
-  $("#next").onclick = $("#after").onclick = () => move(1);
-  $("#random").onclick = () => {
-    const n = library[shelf].games.length;
-    if (n > 1) move(1 + Math.floor(Math.random() * (n - 1)));
-  };
-  $("#search").oninput = () => {
-    const text = $("#search").value.trim().toLowerCase();
-    const found = library[shelf].games.findIndex(g => g.name.toLowerCase().includes(text));
-    if (text && found >= 0) { index = found; show3d(); }
-  };
+  $("#prev").onclick = () => move(-1);
+  $("#next").onclick = () => move(1);
+  $("#scrub").oninput = e => { index = Number(e.target.value); show3d(); };
   $("#shelf").onkeydown = e => {
-    if (e.target.id === "search") return;
-    if (e.key === "ArrowLeft") move(-1);
-    if (e.key === "ArrowRight") move(1);
+    if (e.target.id === "scrub" || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    move(e.key === "ArrowLeft" ? -1 : 1);
   };
   let startX = null;
-  $("#stage").onpointerdown = e => startX = e.pointerType === "touch" ? e.clientX : null;
+  $("#stage").onpointerdown = e => { startX = e.clientX; swiped = false; };
   $("#stage").onpointerup = e => {
-    if (startX !== null && Math.abs(e.clientX - startX) > 50) move(e.clientX < startX ? 1 : -1);
+    if (startX !== null && Math.abs(e.clientX - startX) > 50) {
+      swiped = true;
+      move(e.clientX < startX ? 1 : -1);
+    }
     startX = null;
   };
-  document.querySelectorAll("#selector img").forEach(i => i.draggable = false);
-  // show the section first so the tile row can be measured
   pickShelf(0);
 }
 
