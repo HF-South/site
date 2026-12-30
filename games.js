@@ -14,10 +14,6 @@ const GAMES = [
   { name: "Battlefield 1", image: "cases/battlefield1-case.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
   { name: "Battlefield V", image: "cases/battlefieldV.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
   { name: "Call of Duty: WWII", image: "cases/cod-ww2.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
-  { name: "New Super Mario Bros. Wii", image: "cases/mario-bros-case.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
-  { name: "Mario Kart Wii", image: "cases/mariokart-case.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
-  { name: "Wii Sports", image: "cases/wii-sports-case.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
-  { name: "Wii Sports Resort", image: "cases/wii-sports-resort-case.jpg", percent: 0, platinum: 0, gold: 0, silver: 0, bronze: 0 },
 ];
 
 const OWNED = {
